@@ -42,6 +42,20 @@
     };
   }
 
+  /** Everything that makes two beams the same drawing: no ids, no input order, no conversion noise. */
+  function fingerprint({ L, supports, loads }) {
+    const list = (items, fields) =>
+      items.map((q) => fields.map((f) => (typeof q[f] === 'number' ? tidy(q[f], 5) : q[f] ?? '')).join()).sort();
+    return JSON.stringify([L, list(supports, ['type', 'x']), list(loads, ['type', 'P', 'M', 'ccw', 'x', 'w1', 'w2', 'x1', 'x2'])]);
+  }
+
+  /** Index of the example now on the sheet, or '' once the beam has been changed into something else. */
+  function openPreset() {
+    const now = fingerprint(state);
+    const i = PRESETS.findIndex((p) => fingerprint(fromPreset(p, state.unit)) === now);
+    return i < 0 ? '' : String(i);
+  }
+
   const beamOf = (s) => ({
     length: s.L,
     supports: s.supports,
@@ -376,8 +390,10 @@
         const tall = Math.max(h(i / 10), h((i + 1) / 10));
         layout.block(x0 + ((x1 - x0) * i) / 10, base - tall, x0 + ((x1 - x0) * (i + 1)) / 10, base);
       }
-      for (const x of [x0, x1]) layout.block(x - 5, base - 8, x + 5, base + 2);
-      const above = (t) => base - Math.max(h(t), 8) - 7;
+      // Grips sit on the top corners, clear of supports and of point load arrowheads.
+      const grip = (t) => base - Math.max(h(t), 3);
+      for (const [x, t] of [[x0, 0], [x1, 1]]) layout.block(x - 5, grip(t) - 5, x + 5, grip(t) + 5);
+      const above = (t) => grip(t) - 10;
       const tag = (str, x, t) => {
         const b = layout.push(str, x, above(t), -15);
         text(labels, str, b.cx, b.y);
@@ -399,10 +415,10 @@
         text(labels, str, free.cx, free.y);
         top = Math.min(top, free.y - 14);
       });
-      for (const [part, x, name] of [['start', x0, 'ขอบซ้ายของแรงแผ่'], ['end', x1, 'ขอบขวาของแรงแผ่']]) {
+      for (const [part, x, y, name] of [['start', x0, grip(0), 'ขอบซ้ายของแรงแผ่'], ['end', x1, grip(1), 'ขอบขวาของแรงแผ่']]) {
         const e = itemGroup(parent, q, part, name);
-        hitBox(e, x - 11, base - 14, x + 11, base + 8);
-        el(e, 'circle', { class: 'handle', cx: x, cy: base - 3, r: 4.5 });
+        hitBox(e, x - 12, y - 12, x + 12, y + 12);
+        el(e, 'circle', { class: 'handle', cx: x, cy: y, r: 4.5 });
       }
     }
 
@@ -898,6 +914,7 @@
     for (const [id, value] of [['length', state.L], ['unit', state.unit]]) {
       if ($(id) !== document.activeElement || id === 'unit') $(id).value = value;
     }
+    $('preset').value = openPreset();
     $('tension-side').checked = state.tensionSide;
     $('undo').disabled = history.length === 0;
     try {
@@ -1107,7 +1124,6 @@
     checkpoint();
     state = { ...state, ...fromPreset(PRESETS[e.target.value], state.unit) };
     selected = null;
-    e.target.value = '';
     update();
   });
   $('tension-side').addEventListener('change', (e) => {
