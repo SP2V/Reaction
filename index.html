@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction: แรงปฏิกิริยา SFD และ BMD ของคาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Sarabun:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { const t = localStorage.getItem('reaction.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="titleblock">
+  <div class="cell brand">
+    <h1>Reaction</h1>
+    <p>แรงปฏิกิริยา SFD และ BMD ของคาน</p>
+  </div>
+  <label class="cell">
+    <span>ความยาวคาน L (m)</span>
+    <input id="length" type="number" step="any" min="0.1" inputmode="decimal">
+  </label>
+  <label class="cell">
+    <span>หน่วยแรง</span>
+    <select id="unit">
+      <option value="kN">kN</option>
+      <option value="kgf">kgf</option>
+      <option value="tf">tf (ตัน)</option>
+    </select>
+  </label>
+  <label class="cell">
+    <span>เปิดตัวอย่าง</span>
+    <select id="preset"><option value="">เลือก…</option></select>
+  </label>
+  <div class="cell actions">
+    <button id="undo" type="button">ย้อนกลับ</button>
+    <button id="theme" type="button"></button>
+  </div>
+</header>
+
+<main>
+  <section class="sheet" aria-label="แผนภาพคาน">
+    <div class="tools">
+      <div class="group" role="group" aria-label="เพิ่มจุดรองรับ">
+        <button type="button" data-add="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 5 18h14z"/><path d="M3 18h18"/></svg>Pin</button>
+        <button type="button" data-add="roller"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M3 18h18"/></svg>Roller</button>
+        <button type="button" data-add="fixed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v16M9 12h12M9 5 4 9M9 10l-5 4M9 15l-5 4"/></svg>Fixed</button>
+      </div>
+      <div class="group" role="group" aria-label="เพิ่มน้ำหนักบรรทุก">
+        <button type="button" data-add="point"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M8 14l4 5 4-5"/></svg>แรงจุด</button>
+        <button type="button" data-add="dist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 6v12M12 6v12M20 6v12M2 15l2 3 2-3M10 15l2 3 2-3M18 15l2 3 2-3"/></svg>แรงแผ่</button>
+        <button type="button" data-add="moment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a8 8 0 1 0-12 0M3 15l3 2 1-4"/></svg>โมเมนต์</button>
+      </div>
+      <p class="hint">ลากลงบนคาน หรือคลิกเพื่อเพิ่ม</p>
+    </div>
+    <div id="canvas"><svg id="svg" tabindex="-1"></svg></div>
+    <div class="caption">
+      <span><svg width="26" height="6" aria-hidden="true"><path class="elastic" d="M0 3h26"/></svg> รูปการโก่งตัว ไม่ตามสเกล</span>
+      <label><input id="tension-side" type="checkbox"> วาด BMD ฝั่งรับแรงดึง (M+ ลงล่าง)</label>
+    </div>
+  </section>
+
+  <aside>
+    <section id="results" aria-live="polite" aria-label="ผลลัพธ์"></section>
+    <section>
+      <h2>จุดรองรับ</h2>
+      <div id="supports" class="rows"></div>
+    </section>
+    <section>
+      <h2>น้ำหนักบรรทุก</h2>
+      <div id="loads" class="rows"></div>
+      <p class="note">ค่าบวก = แรงลง ค่าลบ = แรงขึ้น</p>
+    </section>
+  </aside>
+
+  <section class="notes">
+    <div id="working"></div>
+    <div id="table"></div>
+  </section>
+</main>
+
+<script src="solver.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
