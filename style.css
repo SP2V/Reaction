@@ -93,6 +93,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   background: var(--pad);
   border: 2px solid var(--ink);
   border-radius: 4px 4px 0 0;
+  overflow: hidden;
 }
 .titleblock .cell {
   display: flex;
@@ -100,12 +101,13 @@ button:disabled { opacity: 0.45; cursor: default; }
   justify-content: center;
   gap: 4px;
   padding: 10px 16px;
-  border-left: 1px solid var(--ink);
+  /* Rules above and to the left; the block clips the outermost ones, however the cells wrap. */
+  box-shadow: -1px -1px 0 var(--ink);
 }
-.titleblock .brand { flex: 1 1 260px; border-left: 0; }
+.titleblock .brand { flex: 100 1 260px; }
 .titleblock .brand p, .titleblock label span { font-size: 14px; color: var(--ink-2); }
 .titleblock input { width: 9.5em; }
-.titleblock .actions { flex-direction: row; align-items: center; gap: 8px; }
+.titleblock .actions { flex: 1 0 auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; } /* fills the last row when wrapped */
 
 main {
   display: grid;
@@ -251,11 +253,10 @@ th:first-child, td:first-child { text-align: left; }
 @media (max-width: 640px) {
   body { padding: 0; }
   .titleblock, main { border-left: 0; border-right: 0; border-radius: 0; }
-  .titleblock .cell { flex: 1 1 45%; padding: 8px 12px; min-width: 0; border-top: 1px solid var(--ink); }
-  .titleblock .cell.brand { flex: 1 0 100%; border-top: 0; }
-  .titleblock label:nth-of-type(odd) { border-left: 0; }
+  .titleblock .cell { flex: 1 1 45%; padding: 8px 12px; min-width: 0; }
+  .titleblock .cell.brand { flex: 1 0 100%; }
   .titleblock input, .titleblock select { width: 100%; }
-  .titleblock .cell.actions { justify-content: flex-start; gap: 6px; }
+  .titleblock .cell.actions { gap: 6px; }
   .titleblock .actions button { padding: 0 6px; }
   .tools { padding: 10px 12px; }
   .tools button { min-height: 42px; }
